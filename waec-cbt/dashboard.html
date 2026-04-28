@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Candidate Dashboard — WAEC CBT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green: #0a6b3c; --green-light: #0d8a4e; --green-pale: #e8f5ee;
+      --gold: #c9920a; --gold-light: #f0b429; --gold-pale: #fdf6e3;
+      --dark: #0d1117; --slate: #1e2631; --text: #1a1f2e;
+      --muted: #6b7280; --border: #e5e7eb; --white: #ffffff;
+      --red: #dc2626; --bg: #f8fafc;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); }
+
+    /* TOPBAR */
+    .topbar {
+      background: var(--dark); color: #fff;
+      padding: 0 2rem; height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+      border-bottom: 2px solid var(--gold);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar-logo { font-size: 1.1rem; font-weight: 700; color: var(--gold-light); font-family: 'Crimson Pro', serif; }
+    .topbar-sep { color: rgba(255,255,255,0.2); }
+    .topbar-page { font-size: 0.85rem; color: rgba(255,255,255,0.6); }
+    .topbar-right { display: flex; align-items: center; gap: 1.5rem; }
+    .candidate-badge {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.06); padding: 0.4rem 0.9rem;
+      border-radius: 20px; border: 1px solid rgba(255,255,255,0.1);
+    }
+    .candidate-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--green), var(--gold));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.75rem; color: #fff;
+    }
+    .candidate-info { display: flex; flex-direction: column; }
+    .candidate-name { font-size: 0.82rem; font-weight: 600; color: #fff; }
+    .candidate-no { font-size: 0.7rem; color: rgba(255,255,255,0.5); font-family: 'DM Mono', monospace; }
+    .btn-logout { background: rgba(220,38,38,0.15); border: 1px solid rgba(220,38,38,0.3); color: #fca5a5; padding: 0.4rem 0.9rem; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-family: 'Outfit', sans-serif; transition: all 0.2s; }
+    .btn-logout:hover { background: rgba(220,38,38,0.25); }
+
+    /* MAIN */
+    .main { max-width: 1100px; margin: 0 auto; padding: 2.5rem 2rem; }
+
+    /* WELCOME BANNER */
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--dark) 0%, #0d2018 100%);
+      border-radius: 14px; padding: 2rem 2.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 2rem; position: relative; overflow: hidden;
+    }
+    .welcome-banner::after {
+      content: 'WAEC';
+      position: absolute; right: -20px; top: 50%; transform: translateY(-50%);
+      font-family: 'Crimson Pro', serif; font-size: 8rem; font-weight: 700;
+      color: rgba(255,255,255,0.03); pointer-events: none;
+    }
+    .welcome-left {}
+    .welcome-greeting { font-size: 0.8rem; color: rgba(255,255,255,0.5); letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 0.4rem; }
+    .welcome-name { font-size: 1.6rem; font-weight: 700; color: #fff; font-family: 'Crimson Pro', serif; margin-bottom: 0.6rem; }
+    .welcome-meta { display: flex; gap: 1.5rem; }
+    .meta-item { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; color: rgba(255,255,255,0.6); }
+    .meta-item span { font-family: 'DM Mono', monospace; color: var(--gold-light); }
+    .welcome-right { text-align: right; }
+    .session-timer-label { font-size: 0.72rem; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.4rem; }
+    .session-clock { font-family: 'DM Mono', monospace; font-size: 1.8rem; color: var(--gold-light); font-weight: 500; }
+
+    /* STATS ROW */
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem; }
+    .stat-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      padding: 1.2rem 1.4rem; display: flex; align-items: center; gap: 1rem;
+    }
+    .stat-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+    .stat-content {}
+    .stat-value { font-size: 1.5rem; font-weight: 700; color: var(--dark); font-family: 'DM Mono', monospace; }
+    .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 1px; }
+
+    /* SECTIONS */
+    .section-title { font-size: 1.15rem; font-weight: 700; color: var(--dark); margin-bottom: 1.2rem; display: flex; align-items: center; gap: 10px; }
+    .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    /* SUBJECTS GRID */
+    .subjects-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2.5rem; }
+    .subject-card {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 1.4rem; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden;
+    }
+    .subject-card:hover { border-color: var(--green); box-shadow: 0 4px 20px rgba(10,107,60,0.1); transform: translateY(-2px); }
+    .subject-card.locked { opacity: 0.55; cursor: not-allowed; }
+    .subject-card.locked:hover { transform: none; box-shadow: none; border-color: var(--border); }
+    .subject-card.completed { border-color: var(--green); background: var(--green-pale); }
+    .subject-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.8rem; }
+    .subject-icon { font-size: 1.6rem; }
+    .subject-status { font-size: 0.7rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 10px; }
+    .status-available { background: var(--green-pale); color: var(--green); }
+    .status-completed { background: var(--green-pale); color: var(--green); }
+    .status-locked { background: #f3f4f6; color: var(--muted); }
+    .subject-name { font-size: 0.95rem; font-weight: 700; color: var(--dark); margin-bottom: 0.3rem; }
+    .subject-meta { font-size: 0.78rem; color: var(--muted); display: flex; gap: 1rem; }
+    .subject-meta span { display: flex; align-items: center; gap: 4px; }
+    .start-btn {
+      margin-top: 1rem; width: 100%; padding: 0.6rem;
+      background: linear-gradient(135deg, var(--green), var(--green-light));
+      color: #fff; border: none; border-radius: 7px;
+      font-weight: 600; font-size: 0.82rem; cursor: pointer;
+      font-family: 'Outfit', sans-serif; transition: opacity 0.2s;
+    }
+    .start-btn:hover { opacity: 0.9; }
+    .start-btn:disabled { background: #e5e7eb; color: var(--muted); cursor: not-allowed; }
+
+    /* PROGRESS BAR */
+    .progress-wrap { margin-top: 0.7rem; }
+    .progress-bar-bg { background: #e5e7eb; height: 4px; border-radius: 4px; overflow: hidden; }
+    .progress-bar-fill { background: var(--green); height: 100%; border-radius: 4px; transition: width 0.5s; }
+    .progress-label { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+
+    /* INSTRUCTIONS CARD */
+    .instructions-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 1.8rem; margin-bottom: 2rem;
+    }
+    .instructions-title { font-size: 1rem; font-weight: 700; color: var(--dark); margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+    .instructions-list { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+    .instructions-list li {
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: 0.86rem; color: #374151; padding: 0.5rem 0.8rem;
+      background: #f9fafb; border-radius: 7px;
+    }
+    .instructions-list li::before { content: '→'; color: var(--green); font-weight: 700; flex-shrink: 0; }
+
+    /* ANNOUNCEMENT */
+    .announcement {
+      background: var(--gold-pale); border: 1px solid rgba(201,146,10,0.3);
+      border-left: 4px solid var(--gold); border-radius: 8px;
+      padding: 1rem 1.2rem; margin-bottom: 1.5rem;
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .announcement-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+    .announcement-text { font-size: 0.85rem; color: #92400e; line-height: 1.5; }
+    .announcement-text strong { font-weight: 700; }
+
+    @media (max-width: 768px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .subjects-grid { grid-template-columns: 1fr; }
+      .welcome-banner { flex-direction: column; gap: 1rem; text-align: left; }
+      .welcome-right { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <span class="topbar-logo">WAEC CBT</span>
+    <span class="topbar-sep">|</span>
+    <span class="topbar-page">Candidate Dashboard</span>
+  </div>
+  <div class="topbar-right">
+    <div class="candidate-badge">
+      <div class="candidate-avatar" id="avatarInitial">C</div>
+      <div class="candidate-info">
+        <span class="candidate-name" id="dispName">Loading...</span>
+        <span class="candidate-no" id="dispNo">---</span>
+      </div>
+    </div>
+    <button class="btn-logout" onclick="logout()">✕ Logout</button>
+  </div>
+</header>
+
+<main class="main">
+
+  <div class="announcement">
+    <span class="announcement-icon">📢</span>
+    <div class="announcement-text">
+      <strong>Important Notice:</strong> Ensure you have stable internet connectivity before starting any examination paper. Auto-save is active every 30 seconds. Do not close your browser during the exam.
+    </div>
+  </div>
+
+  <!-- WELCOME BANNER -->
+  <div class="welcome-banner">
+    <div class="welcome-left">
+      <div class="welcome-greeting">Welcome back</div>
+      <div class="welcome-name" id="bannerName">Candidate</div>
+      <div class="welcome-meta">
+        <div class="meta-item">Reg No: <span id="metaNo">—</span></div>
+        <div class="meta-item">Exam: <span id="metaExam">—</span></div>
+        <div class="meta-item">Session: <span>2025/2026</span></div>
+      </div>
+    </div>
+    <div class="welcome-right">
+      <div class="session-timer-label">Session Time</div>
+      <div class="session-clock" id="sessionClock">00:00:00</div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#e8f5ee;">📋</div>
+      <div class="stat-content"><div class="stat-value" id="totalSubjects">6</div><div class="stat-label">Subjects Registered</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#fdf6e3;">✅</div>
+      <div class="stat-content"><div class="stat-value" id="completedCount">0</div><div class="stat-label">Completed</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#eff6ff;">⏳</div>
+      <div class="stat-content"><div class="stat-value" id="pendingCount">6</div><div class="stat-label">Pending</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#fef2f2;">🎯</div>
+      <div class="stat-content"><div class="stat-value" id="avgScore">—</div><div class="stat-label">Avg Score</div></div>
+    </div>
+  </div>
+
+  <!-- INSTRUCTIONS -->
+  <div class="instructions-card">
+    <div class="instructions-title">📖 Examination Instructions</div>
+    <ul class="instructions-list">
+      <li>Read each question carefully before selecting your answer. Only one option is correct per question.</li>
+      <li>Use the "Flag for Review" button to mark questions you're unsure about — you can return to them later.</li>
+      <li>The exam timer starts immediately when you click "Start Subject". You cannot pause the timer.</li>
+      <li>All unanswered questions are submitted as blank when time expires. Partial marks are NOT awarded.</li>
+      <li>Do not refresh, navigate away, or close the browser tab during your examination.</li>
+    </ul>
+  </div>
+
+  <!-- SUBJECTS -->
+  <div class="section-title">Your Examination Subjects</div>
+  <div class="subjects-grid" id="subjectsGrid"></div>
+
+</main>
+
+<script>
+const SUBJECTS = [
+  { id: 'english', name: 'English Language', icon: '📝', questions: 60, duration: 45, available: true },
+  { id: 'maths', name: 'Mathematics', icon: '📐', questions: 50, duration: 120, available: true },
+  { id: 'chemistry', name: 'Chemistry', icon: '⚗️', questions: 50, duration: 60, available: true },
+  { id: 'physics', name: 'Physics', icon: '⚛️', questions: 50, duration: 60, available: true },
+  { id: 'biology', name: 'Biology', icon: '🧬', questions: 50, duration: 60, available: true },
+  { id: 'economics', name: 'Economics', icon: '📊', questions: 60, duration: 60, available: false },
+];
+
+const examNames = { wassce: 'WASSCE May/June', gce: 'GCE Nov/Dec', bece: 'BECE Junior', neco: 'Practice CBT' };
+
+function init() {
+  const raw = localStorage.getItem('waec_candidate');
+  if (!raw) { window.location.href = 'index.html'; return; }
+  const cand = JSON.parse(raw);
+
+  document.getElementById('dispName').textContent = cand.name || 'Candidate';
+  document.getElementById('dispNo').textContent = cand.number;
+  document.getElementById('avatarInitial').textContent = (cand.name || 'C')[0].toUpperCase();
+  document.getElementById('bannerName').textContent = cand.name || 'Candidate';
+  document.getElementById('metaNo').textContent = cand.number;
+  document.getElementById('metaExam').textContent = examNames[cand.examType] || cand.examType;
+
+  renderSubjects();
+  startSessionTimer();
+  updateStats();
+}
+
+function renderSubjects() {
+  const results = JSON.parse(localStorage.getItem('waec_results') || '{}');
+  const grid = document.getElementById('subjectsGrid');
+  grid.innerHTML = '';
+
+  SUBJECTS.forEach(sub => {
+    const done = results[sub.id];
+    const locked = !sub.available;
+    const card = document.createElement('div');
+    card.className = 'subject-card' + (locked ? ' locked' : '') + (done ? ' completed' : '');
+
+    const score = done ? Math.round((done.correct / done.total) * 100) : 0;
+
+    card.innerHTML = `
+      <div class="subject-header">
+        <span class="subject-icon">${sub.icon}</span>
+        <span class="subject-status ${done ? 'status-completed' : locked ? 'status-locked' : 'status-available'}">
+          ${done ? '✓ Done' : locked ? '🔒 Locked' : 'Available'}
+        </span>
+      </div>
+      <div class="subject-name">${sub.name}</div>
+      <div class="subject-meta">
+        <span>📝 ${sub.questions} Qs</span>
+        <span>⏱ ${sub.duration} min</span>
+      </div>
+      ${done ? `
+      <div class="progress-wrap">
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${score}%"></div></div>
+        <div class="progress-label">Score: ${done.correct}/${done.total} (${score}%)</div>
+      </div>` : ''}
+      <button class="start-btn" ${locked || done ? 'disabled' : ''}
+        onclick="${!locked && !done ? `startSubject('${sub.id}','${sub.name}',${sub.questions},${sub.duration})` : ''}">
+        ${done ? '✓ Completed' : locked ? '🔒 Not Available' : '▶ Start Exam'}
+      </button>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function updateStats() {
+  const results = JSON.parse(localStorage.getItem('waec_results') || '{}');
+  const done = Object.keys(results).length;
+  document.getElementById('completedCount').textContent = done;
+  document.getElementById('pendingCount').textContent = SUBJECTS.length - done;
+  if (done > 0) {
+    const scores = Object.values(results).map(r => Math.round((r.correct / r.total) * 100));
+    document.getElementById('avgScore').textContent = Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) + '%';
+  }
+}
+
+function startSubject(id, name, questions, duration) {
+  localStorage.setItem('waec_current_exam', JSON.stringify({ id, name, questions, duration }));
+  window.location.href = 'exam.html';
+}
+
+let sessionSeconds = 0;
+function startSessionTimer() {
+  setInterval(() => {
+    sessionSeconds++;
+    const h = String(Math.floor(sessionSeconds/3600)).padStart(2,'0');
+    const m = String(Math.floor((sessionSeconds%3600)/60)).padStart(2,'0');
+    const s = String(sessionSeconds%60).padStart(2,'0');
+    document.getElementById('sessionClock').textContent = `${h}:${m}:${s}`;
+  }, 1000);
+}
+
+function logout() {
+  if (confirm('Are you sure you want to logout? Any unsaved progress will be lost.')) {
+    localStorage.removeItem('waec_candidate');
+    window.location.href = 'index.html';
+  }
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Portal — WAEC CBT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green:#0a6b3c;--green-light:#0d8a4e;--green-pale:#e8f5ee;
+      --gold:#c9920a;--gold-light:#f0b429;--gold-pale:#fdf6e3;
+      --dark:#0d1117;--slate:#1e2631;--text:#1a1f2e;
+      --muted:#6b7280;--border:#e5e7eb;--bg:#f0f4f8;
+      --red:#dc2626;--blue:#2563eb;--blue-pale:#eff6ff;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);}
+
+    .admin-layout{display:flex;min-height:100vh;}
+
+    /* SIDEBAR */
+    .admin-sidebar{
+      width:250px;flex-shrink:0;
+      background:var(--dark);color:#fff;
+      display:flex;flex-direction:column;
+      position:sticky;top:0;height:100vh;overflow-y:auto;
+    }
+    .sidebar-brand{
+      padding:1.5rem;border-bottom:1px solid rgba(255,255,255,0.08);
+      display:flex;align-items:center;gap:12px;
+    }
+    .brand-shield{
+      width:40px;height:40px;border-radius:8px;
+      background:linear-gradient(135deg,var(--gold),var(--gold-light));
+      display:flex;align-items:center;justify-content:center;
+      font-size:1.1rem;font-weight:700;color:var(--dark);font-family:'Crimson Pro',serif;
+    }
+    .brand-text{display:flex;flex-direction:column;}
+    .brand-title{font-size:0.9rem;font-weight:700;color:var(--gold-light);}
+    .brand-sub{font-size:0.65rem;color:rgba(255,255,255,0.4);letter-spacing:0.05em;}
+    .admin-nav{flex:1;padding:1rem 0;}
+    .nav-section{padding:0.5rem 1rem;font-size:0.65rem;color:rgba(255,255,255,0.3);letter-spacing:0.1em;text-transform:uppercase;margin-top:0.5rem;}
+    .nav-item{
+      display:flex;align-items:center;gap:10px;
+      padding:0.65rem 1.2rem;color:rgba(255,255,255,0.65);
+      cursor:pointer;transition:all 0.2s;font-size:0.85rem;
+      border-left:3px solid transparent;
+    }
+    .nav-item:hover{background:rgba(255,255,255,0.05);color:#fff;}
+    .nav-item.active{background:rgba(10,107,60,0.2);color:#fff;border-left-color:var(--green-light);}
+    .nav-icon{font-size:1rem;width:20px;text-align:center;}
+    .sidebar-user{
+      padding:1rem;border-top:1px solid rgba(255,255,255,0.08);
+      display:flex;align-items:center;gap:10px;
+    }
+    .user-avatar{
+      width:32px;height:32px;border-radius:50%;
+      background:linear-gradient(135deg,var(--green),var(--gold));
+      display:flex;align-items:center;justify-content:center;
+      font-weight:700;font-size:0.8rem;
+    }
+    .user-info{flex:1;}
+    .user-name{font-size:0.82rem;font-weight:600;color:#fff;}
+    .user-role{font-size:0.68rem;color:rgba(255,255,255,0.4);}
+    .btn-sidout{background:none;border:none;color:rgba(255,255,255,0.4);cursor:pointer;font-size:0.9rem;}
+
+    /* MAIN */
+    .admin-main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+    .admin-topbar{
+      background:#fff;border-bottom:1px solid var(--border);
+      padding:0 2rem;height:60px;
+      display:flex;align-items:center;justify-content:space-between;
+      position:sticky;top:0;z-index:50;
+    }
+    .page-title{font-size:1.1rem;font-weight:700;color:var(--dark);}
+    .topbar-actions{display:flex;gap:0.8rem;align-items:center;}
+    .live-badge{
+      display:flex;align-items:center;gap:6px;
+      background:rgba(220,38,38,0.08);border:1px solid rgba(220,38,38,0.2);
+      color:var(--red);padding:0.3rem 0.8rem;border-radius:20px;
+      font-size:0.75rem;font-weight:600;
+    }
+    .live-dot{width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 1.5s infinite;}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+    .btn-action{
+      background:var(--green);color:#fff;border:none;
+      padding:0.45rem 1rem;border-radius:7px;
+      font-size:0.82rem;font-weight:600;cursor:pointer;
+      font-family:'Outfit',sans-serif;
+    }
+
+    .admin-content{padding:2rem;overflow-y:auto;}
+
+    /* STAT CARDS */
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;}
+    .kpi-card{
+      background:#fff;border:1px solid var(--border);border-radius:12px;
+      padding:1.4rem;position:relative;overflow:hidden;
+    }
+    .kpi-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+    .kpi-green::after{background:var(--green);}
+    .kpi-gold::after{background:var(--gold);}
+    .kpi-blue::after{background:var(--blue);}
+    .kpi-red::after{background:var(--red);}
+    .kpi-icon{font-size:1.8rem;margin-bottom:0.8rem;}
+    .kpi-value{font-size:2rem;font-weight:700;color:var(--dark);font-family:'DM Mono',monospace;margin-bottom:0.2rem;}
+    .kpi-label{font-size:0.78rem;color:var(--muted);}
+    .kpi-delta{font-size:0.72rem;margin-top:0.4rem;}
+    .delta-up{color:var(--green);}
+    .delta-down{color:var(--red);}
+
+    /* TABLES */
+    .table-card{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:2rem;}
+    .table-header{
+      padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between;
+    }
+    .table-title{font-size:1rem;font-weight:700;color:var(--dark);}
+    .table-sub{font-size:0.78rem;color:var(--muted);margin-top:2px;}
+    .search-input{
+      padding:0.5rem 0.9rem;border:1px solid var(--border);
+      border-radius:7px;font-size:0.82rem;font-family:'Outfit',sans-serif;
+      outline:none;width:200px;
+    }
+    .search-input:focus{border-color:var(--green);}
+    table{width:100%;border-collapse:collapse;}
+    th{background:#f8fafc;padding:0.75rem 1rem;text-align:left;font-size:0.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;}
+    td{padding:0.85rem 1rem;font-size:0.85rem;border-top:1px solid var(--border);}
+    tr:hover td{background:#f9fafb;}
+    .candidate-cell{display:flex;align-items:center;gap:10px;}
+    .c-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;color:#fff;}
+    .c-name{font-weight:600;color:var(--dark);}
+    .c-number{font-size:0.72rem;color:var(--muted);font-family:'DM Mono',monospace;}
+    .badge{padding:0.2rem 0.6rem;border-radius:10px;font-size:0.7rem;font-weight:600;}
+    .badge-active{background:#dcfce7;color:#16a34a;}
+    .badge-done{background:var(--blue-pale);color:var(--blue);}
+    .badge-idle{background:#f3f4f6;color:var(--muted);}
+    .badge-flag{background:#fef9c3;color:#ca8a04;}
+    .score-pill{font-family:'DM Mono',monospace;font-weight:600;}
+    .score-high{color:var(--green);}
+    .score-mid{color:#ca8a04;}
+    .score-low{color:var(--red);}
+    .action-btns{display:flex;gap:0.4rem;}
+    .btn-sm{padding:0.3rem 0.65rem;border:1px solid var(--border);background:#fff;border-radius:5px;font-size:0.72rem;cursor:pointer;font-family:'Outfit',sans-serif;}
+    .btn-sm:hover{background:#f3f4f6;}
+    .btn-sm-red{border-color:rgba(220,38,38,0.3);color:var(--red);}
+    .btn-sm-red:hover{background:var(--red);color:#fff;}
+
+    /* CHARTS */
+    .charts-row{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem;}
+    .chart-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:1.5rem;}
+    .chart-title{font-size:0.95rem;font-weight:700;color:var(--dark);margin-bottom:1.2rem;}
+    .bar-chart{display:flex;align-items:flex-end;gap:8px;height:120px;}
+    .bar-col{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;}
+    .bar{border-radius:4px 4px 0 0;width:100%;transition:height 0.5s;min-height:4px;}
+    .bar-label{font-size:0.65rem;color:var(--muted);text-align:center;white-space:nowrap;}
+    .bar-val{font-size:0.65rem;font-weight:700;color:var(--dark);}
+    .donut-wrap{display:flex;gap:1.5rem;align-items:center;}
+    .donut{width:100px;height:100px;flex-shrink:0;}
+    .donut-legend{display:flex;flex-direction:column;gap:0.5rem;}
+    .legend-row{display:flex;align-items:center;gap:8px;font-size:0.8rem;}
+    .legend-color{width:12px;height:12px;border-radius:3px;flex-shrink:0;}
+
+    /* ALERTS */
+    .alerts-col{}
+    .alert-item{
+      display:flex;align-items:flex-start;gap:10px;
+      padding:0.8rem 1rem;border-bottom:1px solid var(--border);
+      font-size:0.82rem;
+    }
+    .alert-item:last-child{border-bottom:none;}
+    .alert-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+    .alert-dot-red{background:var(--red);}
+    .alert-dot-gold{background:var(--gold);}
+    .alert-dot-green{background:var(--green);}
+    .alert-msg{color:var(--dark);}
+    .alert-time{font-size:0.7rem;color:var(--muted);margin-top:2px;}
+
+    /* LOGIN */
+    .admin-login-wrap{
+      min-height:100vh;display:flex;align-items:center;justify-content:center;
+      background:linear-gradient(135deg,#0a0e1a,#0d1f13);
+    }
+    .admin-login-card{
+      background:rgba(255,255,255,0.04);backdrop-filter:blur(20px);
+      border:1px solid rgba(255,255,255,0.1);border-radius:16px;
+      padding:2.5rem;width:360px;
+      box-shadow:0 20px 60px rgba(0,0,0,0.4);
+    }
+    .alc-top{text-align:center;margin-bottom:1.8rem;}
+    .alc-shield{
+      width:56px;height:56px;border-radius:12px;
+      background:linear-gradient(135deg,var(--gold),var(--gold-light));
+      display:flex;align-items:center;justify-content:center;
+      font-size:1.5rem;font-weight:700;color:var(--dark);
+      margin:0 auto 1rem;
+    }
+    .alc-title{font-size:1.3rem;font-weight:700;color:#fff;font-family:'Crimson Pro',serif;}
+    .alc-sub{font-size:0.82rem;color:rgba(255,255,255,0.5);margin-top:0.3rem;}
+    .alc-label{display:block;font-size:0.78rem;font-weight:600;color:rgba(255,255,255,0.6);margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:0.05em;}
+    .alc-input{
+      width:100%;padding:0.75rem 1rem;margin-bottom:1rem;
+      background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);
+      border-radius:8px;color:#fff;font-family:'Outfit',sans-serif;font-size:0.9rem;outline:none;
+    }
+    .alc-input:focus{border-color:var(--gold-light);}
+    .alc-input::placeholder{color:rgba(255,255,255,0.3);}
+    .alc-btn{
+      width:100%;padding:0.85rem;background:linear-gradient(135deg,var(--green),var(--green-light));
+      color:#fff;border:none;border-radius:8px;font-weight:700;font-size:0.95rem;
+      cursor:pointer;font-family:'Outfit',sans-serif;
+    }
+    .alc-back{display:block;text-align:center;margin-top:1rem;color:rgba(255,255,255,0.4);font-size:0.8rem;text-decoration:none;}
+    .alc-back:hover{color:var(--gold-light);}
+    .alc-err{
+      background:rgba(220,38,38,0.12);border:1px solid rgba(220,38,38,0.3);
+      color:#fca5a5;padding:0.6rem 0.8rem;border-radius:7px;font-size:0.82rem;
+      margin-bottom:1rem;display:none;
+    }
+
+    @media(max-width:768px){
+      .admin-sidebar{display:none;}
+      .stats-grid{grid-template-columns:repeat(2,1fr);}
+      .charts-row{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ADMIN LOGIN -->
+<div class="admin-login-wrap" id="adminLoginWrap">
+  <div class="admin-login-card">
+    <div class="alc-top">
+      <div class="alc-shield">A</div>
+      <div class="alc-title">Admin / Invigilator Login</div>
+      <div class="alc-sub">WAEC CBT Management Portal</div>
+    </div>
+    <div class="alc-err" id="adminErr"></div>
+    <label class="alc-label">Staff ID</label>
+    <input type="text" class="alc-input" id="adminId" placeholder="e.g. WAEC-ADM-001"/>
+    <label class="alc-label">Password</label>
+    <input type="password" class="alc-input" id="adminPass" placeholder="Enter password"/>
+    <button class="alc-btn" onclick="adminLogin()">Login to Admin Portal →</button>
+    <a href="index.html" class="alc-back">← Back to Candidate Portal</a>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="admin-layout" id="adminDash" style="display:none;">
+
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-shield">W</div>
+      <div class="brand-text">
+        <div class="brand-title">WAEC Admin</div>
+        <div class="brand-sub">CBT Management</div>
+      </div>
+    </div>
+    <nav class="admin-nav">
+      <div class="nav-section">Overview</div>
+      <div class="nav-item active" onclick="showTab('overview', this)"><span class="nav-icon">📊</span>Dashboard</div>
+      <div class="nav-item" onclick="showTab('candidates', this)"><span class="nav-icon">👥</span>Candidates</div>
+      <div class="nav-item" onclick="showTab('results', this)"><span class="nav-icon">📋</span>Results</div>
+      <div class="nav-section">Exam Management</div>
+      <div class="nav-item" onclick="showTab('questions', this)"><span class="nav-icon">❓</span>Question Bank</div>
+      <div class="nav-item" onclick="showTab('sessions', this)"><span class="nav-icon">🗓️</span>Sessions</div>
+      <div class="nav-item" onclick="showTab('monitor', this)"><span class="nav-icon">👁️</span>Live Monitor</div>
+      <div class="nav-section">System</div>
+      <div class="nav-item" onclick="showTab('reports', this)"><span class="nav-icon">📁</span>Reports</div>
+      <div class="nav-item" onclick="showTab('settings', this)"><span class="nav-icon">⚙️</span>Settings</div>
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar">A</div>
+      <div class="user-info">
+        <div class="user-name" id="adminName">Admin</div>
+        <div class="user-role">Super Administrator</div>
+      </div>
+      <button class="btn-sidout" onclick="adminLogout()" title="Logout">⇥</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div class="page-title" id="pageTitle">Dashboard Overview</div>
+      <div class="topbar-actions">
+        <div class="live-badge"><span class="live-dot"></span>LIVE SESSION</div>
+        <button class="btn-action" onclick="exportReport()">⬇ Export Report</button>
+      </div>
+    </div>
+
+    <div class="admin-content" id="adminContent">
+
+      <!-- OVERVIEW TAB -->
+      <div id="tab-overview">
+        <div class="stats-grid">
+          <div class="kpi-card kpi-green">
+            <div class="kpi-icon">👥</div>
+            <div class="kpi-value" id="kpiActive">—</div>
+            <div class="kpi-label">Active Candidates</div>
+            <div class="kpi-delta delta-up">↑ Currently in exam</div>
+          </div>
+          <div class="kpi-card kpi-gold">
+            <div class="kpi-icon">✅</div>
+            <div class="kpi-value" id="kpiCompleted">—</div>
+            <div class="kpi-label">Exams Completed</div>
+            <div class="kpi-delta delta-up">↑ Today</div>
+          </div>
+          <div class="kpi-card kpi-blue">
+            <div class="kpi-icon">📝</div>
+            <div class="kpi-value">6</div>
+            <div class="kpi-label">Active Subjects</div>
+            <div class="kpi-delta">WASSCE May/June</div>
+          </div>
+          <div class="kpi-card kpi-red">
+            <div class="kpi-icon">🚨</div>
+            <div class="kpi-value" id="kpiFlags">—</div>
+            <div class="kpi-label">Flagged Incidents</div>
+            <div class="kpi-delta delta-down">↑ Requires review</div>
+          </div>
+        </div>
+
+        <div class="charts-row">
+          <div class="chart-card">
+            <div class="chart-title">Subject Performance (Average %)</div>
+            <div class="bar-chart" id="barChart"></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Grade Distribution</div>
+            <div class="donut-wrap">
+              <svg class="donut" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#e5e7eb" stroke-width="12"/>
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#0a6b3c" stroke-width="12" stroke-dasharray="71.7 167.3" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#f0b429" stroke-width="12" stroke-dasharray="47.8 167.3" stroke-dashoffset="-71.7" transform="rotate(-90 50 50)"/>
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#3b82f6" stroke-width="12" stroke-dasharray="29.9 167.3" stroke-dashoffset="-119.5" transform="rotate(-90 50 50)"/>
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#dc2626" stroke-width="12" stroke-dasharray="17.9 167.3" stroke-dashoffset="-149.4" transform="rotate(-90 50 50)"/>
+              </svg>
+              <div class="donut-legend">
+                <div class="legend-row"><div class="legend-color" style="background:#0a6b3c"></div>A/B (Distinction/Credit) — 43%</div>
+                <div class="legend-row"><div class="legend-color" style="background:#f0b429"></div>C Grade (Credit) — 29%</div>
+                <div class="legend-row"><div class="legend-color" style="background:#3b82f6"></div>D/E Grade (Pass) — 18%</div>
+                <div class="legend-row"><div class="legend-color" style="background:#dc2626"></div>F9 (Fail) — 10%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ALERTS -->
+        <div class="table-card">
+          <div class="table-header">
+            <div><div class="table-title">🔔 System Alerts & Incidents</div><div class="table-sub">Real-time monitoring log</div></div>
+          </div>
+          <div id="alertsList"></div>
+        </div>
+      </div>
+
+      <!-- CANDIDATES TAB -->
+      <div id="tab-candidates" style="display:none;">
+        <div class="table-card">
+          <div class="table-header">
+            <div><div class="table-title">Registered Candidates</div><div class="table-sub">WASSCE 2025/2026 Session</div></div>
+            <input type="text" class="search-input" placeholder="🔍 Search candidates..." onkeyup="filterCandidates(this.value)"/>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Candidate</th><th>Reg Number</th><th>School</th><th>Status</th><th>Progress</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="candidatesTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- RESULTS TAB -->
+      <div id="tab-results" style="display:none;">
+        <div class="table-card">
+          <div class="table-header">
+            <div><div class="table-title">Examination Results</div><div class="table-sub">All completed papers</div></div>
+            <button class="btn-action" onclick="exportResults()">⬇ Export CSV</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Candidate</th><th>Subject</th><th>Score</th><th>Grade</th><th>Time Taken</th><th>Date</th></tr>
+            </thead>
+            <tbody id="resultsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- LIVE MONITOR TAB -->
+      <div id="tab-monitor" style="display:none;">
+        <div class="table-card">
+          <div class="table-header">
+            <div><div class="table-title">👁️ Live Exam Monitor</div><div class="table-sub">Real-time candidate activity</div></div>
+            <div class="live-badge"><span class="live-dot"></span>LIVE</div>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Candidate</th><th>Current Subject</th><th>Time Remaining</th><th>Questions Done</th><th>Incidents</th><th>Action</th></tr>
+            </thead>
+            <tbody id="monitorTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- QUESTIONS TAB -->
+      <div id="tab-questions" style="display:none;">
+        <div class="table-card">
+          <div class="table-header">
+            <div><div class="table-title">Question Bank</div><div class="table-sub">1,200+ questions across all subjects</div></div>
+            <button class="btn-action">+ Add Question</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Subject</th><th>Question Preview</th><th>Difficulty</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="questionsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- OTHER TABS placeholder -->
+      <div id="tab-sessions" style="display:none;padding:2rem;text-align:center;color:var(--muted);">
+        <div style="font-size:3rem;margin-bottom:1rem;">🗓️</div>
+        <div style="font-size:1.1rem;font-weight:700;color:var(--dark)">Session Management</div>
+        <p style="margin-top:0.5rem">Configure examination dates, time windows, and subject schedules.</p>
+      </div>
+      <div id="tab-reports" style="display:none;padding:2rem;text-align:center;color:var(--muted);">
+        <div style="font-size:3rem;margin-bottom:1rem;">📁</div>
+        <div style="font-size:1.1rem;font-weight:700;color:var(--dark)">Reports & Analytics</div>
+        <p style="margin-top:0.5rem">Generate comprehensive examination reports for WAEC headquarters.</p>
+      </div>
+      <div id="tab-settings" style="display:none;padding:2rem;text-align:center;color:var(--muted);">
+        <div style="font-size:3rem;margin-bottom:1rem;">⚙️</div>
+        <div style="font-size:1.1rem;font-weight:700;color:var(--dark)">System Settings</div>
+        <p style="margin-top:0.5rem">Configure exam parameters, security levels, and system preferences.</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const MOCK_CANDIDATES = [
+  {name:'Adaeze Okonkwo',no:'4310101001',school:'Lagos High Sch.',status:'active',done:3,total:6,incidents:0},
+  {name:'Chukwudi Eze',no:'4310101002',school:'Surulere Gram.',status:'active',done:2,total:6,incidents:1},
+  {name:'Fatimah Lawal',no:'4310101003',school:'Kano Model',status:'done',done:6,total:6,incidents:0},
+  {name:'Tunde Adeyemi',no:'4310101004',school:'Ibadan GS',status:'idle',done:0,total:6,incidents:0},
+  {name:'Ngozi Chibuike',no:'4310101005',school:'Enugu Girls',status:'active',done:4,total:6,incidents:2},
+  {name:'Emeka Osei',no:'4310101006',school:'Port Harcourt Int.',status:'active',done:1,total:6,incidents:0},
+  {name:'Aisha Bello',no:'4310101007',school:'Kaduna Fed. Col.',status:'done',done:6,total:6,incidents:0},
+  {name:'Seun Bakare',no:'4310101008',school:'Abeokuta GS',status:'active',done:3,total:6,incidents:1},
+];
+
+const MOCK_RESULTS = [
+  {name:'Fatimah Lawal',no:'4310101003',subject:'Mathematics',score:82,grade:'A1',time:'48m',date:'Today'},
+  {name:'Fatimah Lawal',no:'4310101003',subject:'English Language',score:74,grade:'B2',time:'41m',date:'Today'},
+  {name:'Aisha Bello',no:'4310101007',subject:'Chemistry',score:68,grade:'B3',time:'56m',date:'Today'},
+  {name:'Aisha Bello',no:'4310101007',subject:'Biology',score:77,grade:'A1',time:'52m',date:'Today'},
+  {name:'Ngozi Chibuike',no:'4310101005',subject:'Physics',score:55,grade:'C5',time:'59m',date:'Today'},
+  {name:'Chukwudi Eze',no:'4310101002',subject:'Economics',score:62,grade:'B3',time:'58m',date:'Today'},
+];
+
+const MOCK_ALERTS = [
+  {type:'red',msg:'Tab switch detected for Candidate 4310101002 (Chukwudi Eze) — Physics paper',time:'2 min ago'},
+  {type:'gold',msg:'Candidate 4310101005 (Ngozi Chibuike) has 2 flagged incidents — under review',time:'8 min ago'},
+  {type:'green',msg:'Fatimah Lawal (4310101003) completed all 6 papers successfully',time:'12 min ago'},
+  {type:'gold',msg:'Server load at 78% — approaching high usage threshold',time:'15 min ago'},
+  {type:'green',msg:'Auto-backup of exam data completed successfully',time:'20 min ago'},
+  {type:'red',msg:'Session timeout warning issued to 4310101004 (Tunde Adeyemi)',time:'25 min ago'},
+];
+
+const MOCK_QUESTIONS = [
+  {id:'MTH001',subject:'Mathematics',preview:'If 2x + 3 = 11, find x.',difficulty:'Easy',status:'Active'},
+  {id:'MTH002',subject:'Mathematics',preview:'What is the gradient of line through (2,4) and (6,12)?',difficulty:'Medium',status:'Active'},
+  {id:'CHM001',subject:'Chemistry',preview:'What is the chemical formula of sulfuric acid?',difficulty:'Easy',status:'Active'},
+  {id:'PHY001',subject:'Physics',preview:'What is the SI unit of force?',difficulty:'Easy',status:'Active'},
+  {id:'BIO001',subject:'Biology',preview:'The powerhouse of the cell is the...',difficulty:'Easy',status:'Active'},
+  {id:'ECO001',subject:'Economics',preview:'The law of demand states that...',difficulty:'Medium',status:'Active'},
+  {id:'ENG001',subject:'English',preview:'Choose the word closest in meaning to "Ubiquitous".',difficulty:'Medium',status:'Active'},
+];
+
+const MOCK_MONITOR = [
+  {name:'Adaeze Okonkwo',no:'4310101001',subject:'Biology',remaining:'38:22',done:'24/50',incidents:0},
+  {name:'Chukwudi Eze',no:'4310101002',subject:'Physics',remaining:'12:44',done:'41/50',incidents:1},
+  {name:'Ngozi Chibuike',no:'4310101005',subject:'Chemistry',remaining:'52:11',done:'18/50',incidents:2},
+  {name:'Emeka Osei',no:'4310101006',subject:'English',remaining:'29:05',done:'35/60',incidents:0},
+  {name:'Seun Bakare',no:'4310101008',subject:'Mathematics',remaining:'1:04:30',done:'10/50',incidents:1},
+];
+
+const SUBJECT_AVGS = [
+  {sub:'Maths',avg:61},{sub:'English',avg:68},{sub:'Chemistry',avg:58},
+  {sub:'Physics',avg:55},{sub:'Biology',avg:72},{sub:'Economics',avg:64}
+];
+
+function adminLogin() {
+  const id = document.getElementById('adminId').value.trim();
+  const pass = document.getElementById('adminPass').value.trim();
+  const err = document.getElementById('adminErr');
+  if (!id || !pass) { err.textContent='Please fill in all fields.'; err.style.display='block'; return; }
+  // Accept any admin credentials for demo
+  if (id.length < 3 || pass.length < 3) { err.textContent='Invalid credentials. Try WAEC-ADM-001 / admin123'; err.style.display='block'; return; }
+  localStorage.setItem('waec_admin', JSON.stringify({ id, name: 'Admin (' + id + ')' }));
+  document.getElementById('adminLoginWrap').style.display = 'none';
+  document.getElementById('adminDash').style.display = 'flex';
+  document.getElementById('adminName').textContent = id;
+  initAdmin();
+}
+
+function adminLogout() {
+  localStorage.removeItem('waec_admin');
+  window.location.href = 'index.html';
+}
+
+function initAdmin() {
+  // KPIs
+  const active = MOCK_CANDIDATES.filter(c=>c.status==='active').length;
+  document.getElementById('kpiActive').textContent = active;
+  document.getElementById('kpiCompleted').textContent = MOCK_RESULTS.length;
+  document.getElementById('kpiFlags').textContent = MOCK_ALERTS.filter(a=>a.type==='red').length;
+
+  // Bar chart
+  const bc = document.getElementById('barChart');
+  bc.innerHTML = '';
+  const max = Math.max(...SUBJECT_AVGS.map(s=>s.avg));
+  SUBJECT_AVGS.forEach(s => {
+    const h = Math.round((s.avg / max) * 100);
+    const color = s.avg >= 65 ? '#0a6b3c' : s.avg >= 50 ? '#f0b429' : '#dc2626';
+    bc.innerHTML += `<div class="bar-col"><span class="bar-val">${s.avg}%</span><div class="bar" style="height:${h}%;background:${color}"></div><span class="bar-label">${s.sub}</span></div>`;
+  });
+
+  // Alerts
+  const al = document.getElementById('alertsList');
+  al.innerHTML = MOCK_ALERTS.map(a => `
+    <div class="alert-item">
+      <div class="alert-dot alert-dot-${a.type}"></div>
+      <div><div class="alert-msg">${a.msg}</div><div class="alert-time">${a.time}</div></div>
+    </div>`).join('');
+
+  renderCandidates(MOCK_CANDIDATES);
+  renderResults();
+  renderMonitor();
+  renderQuestions();
+}
+
+function renderCandidates(data) {
+  const tb = document.getElementById('candidatesTable');
+  tb.innerHTML = data.map(c => {
+    const pct = Math.round((c.done/c.total)*100);
+    const badge = c.status === 'active' ? 'badge-active' : c.status === 'done' ? 'badge-done' : 'badge-idle';
+    const label = c.status === 'active' ? '● Active' : c.status === 'done' ? '✓ Done' : '○ Idle';
+    return `<tr>
+      <td><div class="candidate-cell">
+        <div class="c-avatar">${c.name[0]}</div>
+        <div><div class="c-name">${c.name}</div></div>
+      </div></td>
+      <td><span style="font-family:'DM Mono',monospace;font-size:0.8rem">${c.no}</span></td>
+      <td style="color:var(--muted);font-size:0.82rem">${c.school}</td>
+      <td><span class="badge ${badge}">${label}</span></td>
+      <td>
+        <div style="font-size:0.78rem;color:var(--muted);margin-bottom:3px">${c.done}/${c.total} subjects</div>
+        <div style="background:#e5e7eb;height:4px;border-radius:4px;overflow:hidden;width:100px">
+          <div style="background:var(--green);height:100%;width:${pct}%;border-radius:4px"></div>
+        </div>
+      </td>
+      <td><div class="action-btns">
+        <button class="btn-sm">View</button>
+        ${c.incidents > 0 ? `<button class="btn-sm badge-flag">🚩 ${c.incidents}</button>` : ''}
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterCandidates(val) {
+  const filtered = MOCK_CANDIDATES.filter(c =>
+    c.name.toLowerCase().includes(val.toLowerCase()) ||
+    c.no.includes(val) || c.school.toLowerCase().includes(val.toLowerCase())
+  );
+  renderCandidates(filtered);
+}
+
+function renderResults() {
+  const tb = document.getElementById('resultsTable');
+  tb.innerHTML = MOCK_RESULTS.map(r => {
+    const cls = r.score >= 65 ? 'score-high' : r.score >= 50 ? 'score-mid' : 'score-low';
+    return `<tr>
+      <td><div class="candidate-cell">
+        <div class="c-avatar">${r.name[0]}</div>
+        <div><div class="c-name">${r.name}</div><div class="c-number">${r.no}</div></div>
+      </div></td>
+      <td>${r.subject}</td>
+      <td><span class="score-pill ${cls}">${r.score}%</span></td>
+      <td><span class="badge ${r.grade.startsWith('A')||r.grade.startsWith('B') ? 'badge-active' : r.grade.startsWith('F') ? 'badge-idle' : 'badge-flag'}">${r.grade}</span></td>
+      <td style="font-family:'DM Mono',monospace;font-size:0.82rem">${r.time}</td>
+      <td style="color:var(--muted);font-size:0.82rem">${r.date}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderMonitor() {
+  const tb = document.getElementById('monitorTable');
+  tb.innerHTML = MOCK_MONITOR.map(m => `<tr>
+    <td><div class="candidate-cell">
+      <div class="c-avatar">${m.name[0]}</div>
+      <div><div class="c-name">${m.name}</div><div class="c-number">${m.no}</div></div>
+    </div></td>
+    <td>${m.subject}</td>
+    <td><span style="font-family:'DM Mono',monospace;color:var(--green);font-weight:600">${m.remaining}</span></td>
+    <td>${m.done}</td>
+    <td>${m.incidents > 0 ? `<span class="badge badge-flag">🚩 ${m.incidents}</span>` : '<span class="badge badge-active">Clean</span>'}</td>
+    <td><div class="action-btns">
+      <button class="btn-sm">Monitor</button>
+      <button class="btn-sm btn-sm-red">Flag</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+function renderQuestions() {
+  const tb = document.getElementById('questionsTable');
+  tb.innerHTML = MOCK_QUESTIONS.map(q => `<tr>
+    <td><span style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--muted)">${q.id}</span></td>
+    <td><span class="badge badge-active">${q.subject}</span></td>
+    <td style="max-width:250px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${q.preview}</td>
+    <td><span class="badge ${q.difficulty==='Easy'?'badge-active':q.difficulty==='Medium'?'badge-flag':'badge-idle'}">${q.difficulty}</span></td>
+    <td><span class="badge badge-active">${q.status}</span></td>
+    <td><div class="action-btns">
+      <button class="btn-sm">Edit</button>
+      <button class="btn-sm btn-sm-red">Delete</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+function showTab(tab, el) {
+  document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('[id^="tab-"]').forEach(t=>t.style.display='none');
+  document.getElementById(`tab-${tab}`).style.display='block';
+  const titles = {overview:'Dashboard Overview',candidates:'Candidates',results:'Examination Results',questions:'Question Bank',sessions:'Session Management',monitor:'Live Monitor',reports:'Reports & Analytics',settings:'System Settings'};
+  document.getElementById('pageTitle').textContent = titles[tab] || tab;
+}
+
+function exportReport() { alert('📊 Generating report... (In production, this exports a PDF/Excel report)'); }
+function exportResults() { alert('⬇ Exporting results to CSV... (In production, this downloads a CSV file)'); }
+
+// Check if already logged in
+if (localStorage.getItem('waec_admin')) {
+  const admin = JSON.parse(localStorage.getItem('waec_admin'));
+  document.getElementById('adminLoginWrap').style.display = 'none';
+  document.getElementById('adminDash').style.display = 'flex';
+  document.getElementById('adminName').textContent = admin.id;
+  initAdmin();
+}
+</script>
+</body>
+</html>

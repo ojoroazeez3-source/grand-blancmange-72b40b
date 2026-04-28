@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Results — WAEC CBT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--green:#0a6b3c;--green-light:#0d8a4e;--green-pale:#e8f5ee;--gold:#c9920a;--gold-light:#f0b429;--gold-pale:#fdf6e3;--dark:#0d1117;--text:#1a1f2e;--muted:#6b7280;--border:#e5e7eb;--red:#dc2626;--bg:#f0f4f8;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);}
+    .topbar{background:var(--dark);color:#fff;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;border-bottom:2px solid var(--gold);}
+    .tb-logo{font-size:1.1rem;font-weight:700;color:var(--gold-light);font-family:'Crimson Pro',serif;}
+    .btn-back{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.8);padding:0.4rem 0.9rem;border-radius:7px;font-size:0.82rem;cursor:pointer;font-family:'Outfit',sans-serif;text-decoration:none;}
+    .main{max-width:900px;margin:0 auto;padding:2.5rem 2rem;}
+    .page-header{text-align:center;margin-bottom:2.5rem;}
+    .page-title{font-family:'Crimson Pro',serif;font-size:2rem;font-weight:700;color:var(--dark);margin-bottom:0.4rem;}
+    .page-sub{color:var(--muted);font-size:0.9rem;}
+    .summary-banner{
+      background:linear-gradient(135deg,var(--dark),#0d2018);
+      border-radius:14px;padding:2rem;margin-bottom:2rem;
+      display:grid;grid-template-columns:1fr auto;gap:2rem;align-items:center;
+    }
+    .sb-name{font-size:0.8rem;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.3rem;}
+    .sb-candidate{font-size:1.3rem;font-weight:700;color:#fff;font-family:'Crimson Pro',serif;}
+    .sb-meta{display:flex;gap:1.5rem;margin-top:0.8rem;}
+    .sb-meta-item{font-size:0.82rem;color:rgba(255,255,255,0.6);}
+    .sb-meta-item span{color:var(--gold-light);font-family:'DM Mono',monospace;}
+    .overall-score{text-align:right;}
+    .os-label{font-size:0.72rem;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.4rem;}
+    .os-value{font-size:2.5rem;font-weight:700;color:var(--gold-light);font-family:'DM Mono',monospace;}
+    .os-tag{font-size:0.75rem;color:rgba(255,255,255,0.5);}
+    .results-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.2rem;margin-bottom:2rem;}
+    .result-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:1.5rem;position:relative;overflow:hidden;}
+    .result-card::before{content:'';position:absolute;top:0;left:0;bottom:0;width:4px;}
+    .rc-a::before{background:var(--green);}
+    .rc-b::before{background:#16a34a;}
+    .rc-c::before{background:var(--gold);}
+    .rc-d::before{background:#ea580c;}
+    .rc-f::before{background:var(--red);}
+    .rc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;}
+    .rc-subject{font-weight:700;color:var(--dark);}
+    .rc-grade{font-size:1.4rem;font-weight:700;font-family:'DM Mono',monospace;}
+    .rc-stats{display:flex;gap:1.5rem;}
+    .rc-stat{display:flex;flex-direction:column;}
+    .rc-stat-val{font-size:1.2rem;font-weight:700;color:var(--dark);font-family:'DM Mono',monospace;}
+    .rc-stat-label{font-size:0.7rem;color:var(--muted);}
+    .rc-bar-bg{background:#e5e7eb;height:5px;border-radius:5px;overflow:hidden;margin-top:0.8rem;}
+    .rc-bar-fill{height:100%;border-radius:5px;}
+    .empty-state{text-align:center;padding:4rem;color:var(--muted);}
+    .empty-state div:first-child{font-size:3rem;margin-bottom:1rem;}
+    .btn-goto-dash{display:inline-block;margin-top:1.5rem;background:var(--green);color:#fff;padding:0.75rem 1.8rem;border-radius:8px;font-weight:600;text-decoration:none;}
+  </style>
+</head>
+<body>
+<div class="topbar">
+  <span class="tb-logo">WAEC CBT Portal</span>
+  <a href="dashboard.html" class="btn-back">← Back to Dashboard</a>
+</div>
+<div class="main">
+  <div class="page-header">
+    <div class="page-title">Examination Results</div>
+    <div class="page-sub">Your performance across all completed papers</div>
+  </div>
+  <div class="summary-banner">
+    <div>
+      <div class="sb-name">Candidate</div>
+      <div class="sb-candidate" id="candName">—</div>
+      <div class="sb-meta">
+        <div class="sb-meta-item">Reg No: <span id="sbNo">—</span></div>
+        <div class="sb-meta-item">Session: <span>2025/2026</span></div>
+        <div class="sb-meta-item">Papers done: <span id="sbDone">0</span></div>
+      </div>
+    </div>
+    <div class="overall-score">
+      <div class="os-label">Overall Average</div>
+      <div class="os-value" id="overallAvg">—</div>
+      <div class="os-tag">across all papers</div>
+    </div>
+  </div>
+  <div class="results-grid" id="resultsGrid"></div>
+  <div id="emptyState" class="empty-state" style="display:none;">
+    <div>📋</div>
+    <div style="font-size:1.1rem;font-weight:700;color:var(--dark)">No results yet</div>
+    <p>You haven't completed any examination papers yet.</p>
+    <a href="dashboard.html" class="btn-goto-dash">Go to Dashboard</a>
+  </div>
+</div>
+<script>
+const SUBJECT_NAMES = {english:'English Language',maths:'Mathematics',chemistry:'Chemistry',physics:'Physics',biology:'Biology',economics:'Economics'};
+const GRADE_COLORS = {A1:'rc-a',B2:'rc-b',B3:'rc-b',C4:'rc-c',C5:'rc-c',C6:'rc-c',D7:'rc-d',E8:'rc-d',F9:'rc-f'};
+const GRADE_COLORS_HEX = {A1:'#0a6b3c',B2:'#16a34a',B3:'#16a34a',C4:'#ca8a04',C5:'#ca8a04',C6:'#ca8a04',D7:'#ea580c',E8:'#ea580c',F9:'#dc2626'};
+
+function init() {
+  const craw = localStorage.getItem('waec_candidate');
+  const rraw = localStorage.getItem('waec_results');
+  if (!craw) { window.location.href='index.html'; return; }
+  const cand = JSON.parse(craw);
+  const results = rraw ? JSON.parse(rraw) : {};
+  document.getElementById('candName').textContent = cand.name || 'Candidate';
+  document.getElementById('sbNo').textContent = cand.number;
+  const done = Object.keys(results);
+  document.getElementById('sbDone').textContent = done.length;
+  if (done.length === 0) { document.getElementById('emptyState').style.display='block'; document.getElementById('overallAvg').textContent='—'; return; }
+  const avgs = done.map(k => results[k].pct);
+  document.getElementById('overallAvg').textContent = Math.round(avgs.reduce((a,b)=>a+b,0)/avgs.length)+'%';
+  const grid = document.getElementById('resultsGrid');
+  done.forEach(k => {
+    const r = results[k];
+    const g = r.grade;
+    const color = GRADE_COLORS_HEX[g] || '#6b7280';
+    const card = document.createElement('div');
+    card.className = 'result-card ' + (GRADE_COLORS[g]||'rc-c');
+    card.innerHTML = `
+      <div class="rc-header">
+        <div class="rc-subject">${SUBJECT_NAMES[k]||k}</div>
+        <div class="rc-grade" style="color:${color}">${g}</div>
+      </div>
+      <div class="rc-stats">
+        <div class="rc-stat"><div class="rc-stat-val">${r.correct}</div><div class="rc-stat-label">Correct</div></div>
+        <div class="rc-stat"><div class="rc-stat-val">${r.wrong}</div><div class="rc-stat-label">Wrong</div></div>
+        <div class="rc-stat"><div class="rc-stat-val">${r.blank||0}</div><div class="rc-stat-label">Blank</div></div>
+        <div class="rc-stat"><div class="rc-stat-val" style="color:${color}">${r.pct}%</div><div class="rc-stat-label">Score</div></div>
+      </div>
+      <div class="rc-bar-bg"><div class="rc-bar-fill" style="width:${r.pct}%;background:${color}"></div></div>
+    `;
+    grid.appendChild(card);
+  });
+}
+init();
+</script>
+</body>
+</html>
